@@ -1,0 +1,103 @@
+{
+  "kind": "build_request",
+  "title": "Auto-discover which contacts already use the app after login",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Add backend support to match a user’s saved contacts (by phone number) against registered app users and return the list of matching users (including their Principal userId and profile info needed to display them in the Contacts UI).",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-3"
+        ],
+        "quotes": [
+          "when they will login suddenly all contacts will come who. Uses our app"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend maintains an index from phone number -> user Principal for users who have saved a profile with a phoneNumber.",
+        "When a user updates/saves their profile phoneNumber, the phone-number index is updated accordingly (including handling changes to an existing phone number).",
+        "A new backend method exists that, for the authenticated caller, returns the caller’s in-app contacts annotated with whether each contact is an app user; for matches, it includes the matched user’s Principal and basic profile fields (e.g., displayName, phoneNumber, avatar).",
+        "Unauthenticated/unauthorized callers are rejected consistently with existing permission checks."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Update the Contacts UI to automatically show which contacts are already using the app and enable starting a 1:1 chat with those matched contacts.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-3"
+        ],
+        "quotes": [
+          "all contacts will come who. Uses our app"
+        ]
+      },
+      "acceptanceCriteria": [
+        "ContactsPage/ContactsList no longer uses placeholder logic for starting chats; it can open a 1:1 chat when a contact is matched to an app user Principal.",
+        "Each contact row visibly indicates whether the contact is “On Messenger” (or similar) when matched, and disables/hides the chat-start action when not matched.",
+        "The contacts list data is loaded via React Query, and the UI stays responsive during loading/errors (English user-facing text)."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Ensure the login/onboarding flow collects the user’s phone number and uses it for discovery; if phone number is missing, prompt the user to add it before contact discovery runs.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-3"
+        ],
+        "quotes": [
+          "people will enetr their ph no while log in"
+        ]
+      },
+      "acceptanceCriteria": [
+        "If a signed-in user has no saved profile (or has an empty phoneNumber), the app continues to show the existing ProfileSetupDialog and requires a phone number to proceed.",
+        "Once the profile is saved, contact discovery data is available without requiring manual refresh/navigation.",
+        "All user-facing strings involved in this flow are in English."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Add an explicit in-app explanation and import approach for contacts since direct device address-book syncing is not available in the web app environment.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-3"
+        ],
+        "quotes": [
+          "suddenly all contacts will come"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Contacts page includes clear English copy explaining that the user must add/import contacts into the in-app contact list (and that the app will then show which of those contacts are on Messenger).",
+        "No attempt is made to request device address-book permissions or access native phone contacts APIs in the browser."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single Motoko actor in backend/main.mo (no additional backend services).",
+    "Do not edit files under frontend/src/components/ui or any other immutable frontend paths listed in SYSTEM_CONTEXT; compose existing UI components instead.",
+    "Direct device address-book syncing is not available in this web app; implement discovery based on the in-app contacts list (manually added/imported)."
+  ],
+  "nonGoals": [
+    "Implementing OTP/SMS-based phone authentication.",
+    "Integrating third-party contact providers (Google Contacts/iCloud) or native mobile contact permissions.",
+    "Real-time updates via WebSockets; polling or manual refresh via React Query is acceptable."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}

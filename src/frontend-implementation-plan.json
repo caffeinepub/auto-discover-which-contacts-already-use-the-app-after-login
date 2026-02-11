@@ -1,0 +1,79 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Contact discovery after login (frontend wiring)",
+  "requirements": [
+    {
+      "id": "REQ-2",
+      "summary": "Show which in-app contacts are registered users and allow starting a 1:1 chat only for matched contacts.",
+      "acceptanceCriteria": [
+        "ContactsPage/ContactsList no longer uses placeholder logic for starting chats; it can open a 1:1 chat when a contact is matched to an app user Principal.",
+        "Each contact row visibly indicates whether the contact is “On Messenger” (or similar) when matched, and disables/hides the chat-start action when not matched.",
+        "The contacts list data is loaded via React Query, and the UI stays responsive during loading/errors (English user-facing text)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add a React Query hook to call the backend capability for contact matching (use the existing backend interface method matchAppUserContacts) and expose discovery results keyed by phone number. Use the authorization component’s frontend guidance to handle unauthenticated/unauthorized errors gracefully (English messages). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/pages/ContactsPage.tsx",
+          "operation": "modify",
+          "description": "Wire contact discovery into the Contacts page: load contacts via existing useGetContacts, then load match results via the new React Query discovery hook; render loading/error states without blocking the page (English user-facing text). Pass match info into ContactsList. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/contacts/ContactsList.tsx",
+          "operation": "modify",
+          "description": "Replace placeholder chat-start logic: for matched contacts, call onOpenChat with a 1:1 ChatContext containing the matched Principal (as string) and a display name; for unmatched contacts, disable or hide the chat-start action. Add a clear per-row indicator such as “On Messenger” when matched. Compose existing shadcn/ui components (do not edit immutable ui files). Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Require a phone number in onboarding before running contact discovery, and refresh discovery automatically after profile save.",
+      "acceptanceCriteria": [
+        "If a signed-in user has no saved profile (or has an empty phoneNumber), the app continues to show the existing ProfileSetupDialog and requires a phone number to proceed.",
+        "Once the profile is saved, contact discovery data is available without requiring manual refresh/navigation.",
+        "All user-facing strings involved in this flow are in English."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Adjust the authenticated gating logic so ProfileSetupDialog is shown not only when the profile is missing, but also when the saved profile exists with an empty phoneNumber (trimmed). Ensure the rest of the app (including Contacts) does not attempt discovery until a valid phoneNumber exists. Align with the authorization component’s frontend guidance for authenticated-only data access. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/profile/ProfileSetupDialog.tsx",
+          "operation": "modify",
+          "description": "Update the dialog to support completing/repairing profiles when phoneNumber is missing (e.g., accept an optional existing profile to prefill displayName/avatar/membership, and save an updated profile). Keep phone number required and all user-facing strings in English. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useProfile.ts",
+          "operation": "modify",
+          "description": "On successful saveCallerUserProfile, invalidate any contact discovery-related React Query caches (and contacts if needed) so that once the profile is saved, discovery becomes available immediately without manual refresh/navigation. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Explain in the UI that contacts must be added/imported into the in-app list (no device address-book sync in web).",
+      "acceptanceCriteria": [
+        "Contacts page includes clear English copy explaining that the user must add/import contacts into the in-app contact list (and that the app will then show which of those contacts are on Messenger).",
+        "No attempt is made to request device address-book permissions or access native phone contacts APIs in the browser."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/ContactsPage.tsx",
+          "operation": "modify",
+          "description": "Add an explicit, clearly visible English explanation section to the Contacts page stating that the web app cannot sync device contacts and that users must add/import contacts into the in-app list; also mention that matched contacts will be labeled as being on Messenger. Ensure no browser contact/device permission APIs are used. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/contacts/ContactUpsertDialog.tsx",
+          "operation": "modify",
+          "description": "Add brief English helper copy near the phone number field (or dialog header/description) reinforcing that contacts are stored in-app for discovery (no device sync). Ensure this remains purely informational and does not introduce any attempt to access device address-book APIs. Verify the component's usage instructions before implementing."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "App project with phone-number login and automatic contact-based friend discovery (show contacts who already use the app).",
+  "architectural_notes": [
+    "Contact discovery will require user permission to access contacts (iOS/Android) and a privacy-preserving matching approach (e.g., normalize + hash phone numbers server-side)."
+  ],
+  "known_issues": [
+    "Deployment error encountered during build/push to network (needs investigation)."
+  ],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-update-the-contacts-ui-to-automatically-show-which-contacts-are-already-using-the-app-and-enable-starting-a-1-1-chat-with-those-matched-contacts",
+      "title": "Update the Contacts UI to automatically show which contacts are already using the app and enable starting a 1:1 chat with those matched contacts.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-login-onboarding-flow-collects-the-user-s-phone-number-and-uses-it-for-discovery-if-phone-number-is-missing-prompt-the-user-to-add-it-before-contact-discovery-runs",
+      "title": "Ensure the login/onboarding flow collects the user’s phone number and uses it for discovery; if phone number is missing, prompt the user to add it before contact discovery runs.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-an-explicit-in-app-explanation-and-import-approach-for-contacts-since-direct-device-address-book-syncing-is-not-available-in-the-web-app-environment",
+      "title": "Add an explicit in-app explanation and import approach for contacts since direct device address-book syncing is not available in the web app environment.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Phone number login during onboarding/authentication",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Automatic contact discovery after login: import address book and show which contacts already use the app",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Add backend support to match a user’s saved contacts (by phone number) against registered app users and return the list of matching users (including their Principal userId and profile info needed to display them in the Contacts UI).",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "status": "pending"
+    }
+  ],
+  "projectName": "Auto-discover which contacts already use the app after login",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

@@ -1,0 +1,56 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-11T02:19:32.398Z",
+  "summary": "Partial implementation of contact discovery was added, but key backend/contract pieces for phone-index maintenance and returning caller contacts annotated with full matched profile info are missing or inconsistent. Frontend shows an \"On Messenger\" badge and disables chat for non-matches, but matching logic appears incorrect (based on displayName rather than phone) and the chat-start integration relies on a fragile mapping.",
+  "missing_requirements": [
+    {
+      "id": "REQ-1",
+      "requirement": "Backend maintains an index from phone number -> user Principal for users who have saved a profile with a phoneNumber, and updates that index when a user updates/saves their profile phoneNumber (including handling changes).",
+      "reason": "Diff shows a `phoneToUserId` map exists, but the truncated backend snippet does not show any logic that updates this index when saving/updating a caller profile (including removal of old phone numbers on change).",
+      "evidence": [
+        "backend/main.mo (shows `let phoneToUserId = Map.empty<PhoneNumber, UserId>();` but no visible update-on-save logic in provided snippet)"
+      ]
+    },
+    {
+      "id": "REQ-1",
+      "requirement": "A new backend method exists that, for the authenticated caller, returns the caller’s in-app contacts annotated with whether each contact is an app user; for matches, it includes the matched user’s Principal and basic profile fields (e.g., displayName, phoneNumber, avatar).",
+      "reason": "Backend method shown is `matchAppUserContacts(phoneNumbers : [PhoneNumber]) : async [(UserId, Text)]`, which accepts arbitrary phone numbers rather than operating on the caller’s stored in-app contacts, and returns only `(UserId, displayName)` (no annotation per contact, no matched profile fields like phoneNumber/avatar).",
+      "evidence": [
+        "backend/main.mo (`public query ({ caller }) func matchAppUserContacts(phoneNumbers : [PhoneNumber]) : async [(UserId, Text)]`)",
+        "backend/main.mo (returns `matches.add((userId, profile.displayName));`)"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "requirement": "ContactsPage/ContactsList no longer uses placeholder logic for starting chats; it can open a 1:1 chat when a contact is matched to an app user Principal.",
+      "reason": "Frontend contact discovery mapping appears placeholder/incomplete: `useMatchAppUserContacts` stores matches keyed by `userId.toString()` and contains a stubbed `return true; // We'll store by userId for now`, while `ContactsList` determines matches by comparing `displayName === contact.name` rather than matching by phone number. This does not reliably map a specific contact to a matched Principal by phone number.",
+      "evidence": [
+        "frontend/src/hooks/useQueries.ts (`return true; // We'll store by userId for now` and `matchMap.set(userId.toString(), ...)`)",
+        "frontend/src/components/contacts/ContactsList.tsx (`find(user => user.displayName === contact.name)` and comments indicating backend correlation is not implemented)"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Implemented contact-to-user matching in the UI based on displayName equality rather than phone-number matching.",
+      "reason": "The BuildRequest explicitly requires matching saved contacts by phone number. The diff shows matching is effectively done by comparing `user.displayName` to `contact.name`, which is not requested and undermines the required phone-based discovery behavior.",
+      "evidence": [
+        "frontend/src/components/contacts/ContactsList.tsx (`const matchedUser = Array.from(matchMap.values()).find(user => user.displayName === contact.name);`)"
+      ]
+    }
+  ],
+  "confidence": 0.72,
+  "changed_files": [
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/src/App.tsx",
+    "frontend/src/components/contacts/ContactUpsertDialog.tsx",
+    "frontend/src/components/contacts/ContactsList.tsx",
+    "frontend/src/components/profile/ProfileSetupDialog.tsx",
+    "frontend/src/hooks/useProfile.ts",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/pages/ContactsPage.tsx",
+    "project_state.json"
+  ]
+}
